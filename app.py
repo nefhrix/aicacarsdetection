@@ -5,12 +5,14 @@ from ultralytics import YOLO
 
 st.set_page_config(layout="wide")
 
-model = YOLO("runs/detect/train4/weights/best.pt")
+model = YOLO("runs/detect/train4/weights/best.pt") #load model
 
 st.title("YOLOv8 Real-Time Class Tracking")
 
 class_names = list(model.names.values())
 
+
+#track classes and filter detections.{
 selected_classes = st.multiselect(
     "Select classes to track",
     class_names,
@@ -20,15 +22,16 @@ selected_classes = st.multiselect(
 allowed_class_ids = {
     k for k, v in model.names.items() if v in selected_classes
 }
+#
 
 uploaded_video = st.file_uploader(
     "Upload video",
     type=["mp4", "avi", "mov"]
 )
-
+#take in video from user and store it temporarily so opencv can read it frame by frame.
 if uploaded_video is not None:
     tfile = tempfile.NamedTemporaryFile(delete=False)
-    tfile.write(uploaded_video.read())
+    tfile.write(uploaded_video.read()) 
 
     cap = cv2.VideoCapture(tfile.name)
     frame_container = st.empty()
@@ -38,6 +41,7 @@ if uploaded_video is not None:
         if not ret:
             break
 
+#process each frame for tracking and display results
         results = model.track(
             frame,
             persist=True,
@@ -55,10 +59,10 @@ if uploaded_video is not None:
 
                 if class_id not in allowed_class_ids:
                     continue
-
+                    #make sure only selected classes are being tracked. i.e red car etc etc
                 x1, y1, x2, y2 = map(int, box)
                 label = model.names[class_id]
-
+                #annotates boxes and labels each object with its ID.
                 cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
                 cv2.putText(
                     frame,
@@ -72,5 +76,6 @@ if uploaded_video is not None:
 
         frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         frame_container.image(frame, use_container_width=True)
+        #shows processed frames to the website UI in real time
 
     cap.release()

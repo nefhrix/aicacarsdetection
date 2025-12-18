@@ -1,5 +1,12 @@
 dataset/
-runs/detect/train
-runs/detect/train2
-runs/detect/train3
-runs/detect/train4
+# Ignore everything in runs
+runs/*
+
+# Allow directory traversal
+!runs/
+!runs/detect/
+!runs/detect/train4/
+!runs/detect/train4/weights/
+
+# Allow the specific file
+!runs/detect/train4/weights/best.pt
